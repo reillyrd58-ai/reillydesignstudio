@@ -1,0 +1,27 @@
+name: Deploy to AWS Amplify
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Trigger Amplify Build
+        run: |
+          APP_ID="d24p2wkrfuex3c"
+          BRANCH="main"
+          
+          # Use AWS CLI to start a build
+          aws amplify create-deployment \
+            --app-id "$APP_ID" \
+            --branch-name "$BRANCH" \
+            --region us-east-1 \
+            --source-url "https://github.com/rdreilly58/reillydesignstudio" || true
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
