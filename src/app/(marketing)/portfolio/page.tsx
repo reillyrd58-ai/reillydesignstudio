@@ -18,7 +18,6 @@ const allWork = [
   { title: "ReillyDesignStudio.com", client: "reillydesignstudio.com", tag: "Full-Stack", slug: "reilly-design-studio", year: 2026, image: "/portfolio/rds-homepage.jpg" },
   { title: "Print Series", client: "Gallery 44", tag: "Print", slug: "gallery-44-print", year: 2025 },
   { title: "Motion Identity", client: "Pulse Media", tag: "Motion", slug: "pulse-motion", year: 2024 },
-  { title: "Packaging System", client: "Harvest Co.", tag: "Packaging", slug: "harvest-packaging", year: 2024 },
 ];
 
 export default function PortfolioPage() {
