@@ -1,15 +1,17 @@
-import NextAuth from "next-auth";
+import NextAuth from "next-auth/next";
 import GoogleProvider from "next-auth/providers/google";
 
-export const authOptions = {
+const handler = NextAuth({
+  secret: process.env.NEXTAUTH_SECRET,
   providers: [
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || "missing",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "missing",
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
     }),
   ],
-  secret: process.env.NEXTAUTH_SECRET || "default-secret-key",
-};
+  session: {
+    strategy: "jwt",
+  },
+});
 
-const handler = NextAuth(authOptions);
 export { handler as GET, handler as POST };
