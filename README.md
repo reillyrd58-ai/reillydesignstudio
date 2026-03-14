@@ -14,7 +14,7 @@ Professional design studio and AI consultancy — portfolio, shop, blog, and ser
 | Payments | Stripe (live) |
 | File Storage | AWS S3 (digital downloads) |
 | Blog | MDX via `next-mdx-remote` |
-| Hosting | AWS Amplify |
+| Hosting | **Vercel** (Next.js Serverless) |
 
 ## Site Structure
 
@@ -151,8 +151,73 @@ npm run dev
 
 ## Deployment
 
-Hosted on **AWS Amplify** with auto-deploy on push to `main`.
-Domain: `reillydesignstudio.com` via Cloudflare (DNS proxy off for Amplify SSL).
+### Current: Vercel (Production)
+
+**Status:** ✅ Live on https://www.reillydesignstudio.com
+
+**Platform:** Vercel (serverless Next.js hosting)
+- Auto-deploy on push to `main` branch
+- Automatic SSL/TLS via Vercel
+- Serverless functions for API routes + SSR
+- Fast build times (~8-10 minutes)
+- Zero Lambda configuration required
+
+**Domain Setup:**
+- Primary: `www.reillydesignstudio.com` (via Cloudflare CNAME → `cname.vercel-dns.com`)
+- Apex domain: `reillydesignstudio.com` (configure redirect in Vercel dashboard if needed)
+- Cloudflare: DNS proxy can remain on (Vercel handles SSL termination)
+
+**Environment Variables Required (9 total):**
+```
+DATABASE_URL
+NEXTAUTH_SECRET
+NEXTAUTH_URL=https://www.reillydesignstudio.com
+NEXT_PUBLIC_SITE_URL=https://www.reillydesignstudio.com
+STRIPE_SECRET_KEY
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+STRIPE_WEBHOOK_SECRET
+GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET
+```
+
+**Important Build Configuration:**
+```json
+{
+  "scripts": {
+    "build": "prisma generate && next build"
+  }
+}
+```
+
+The `prisma generate` step is **required** to prevent Vercel caching issues. Without it, Prisma Client won't be available during runtime.
+
+**Deployment Command (Manual):**
+```bash
+vercel deploy --prod --yes \
+  --token YOUR_VERCEL_TOKEN \
+  --env DATABASE_URL="..." \
+  --env NEXTAUTH_SECRET="..." \
+  # ... (add all 9 env vars)
+```
+
+**Deploy Token:** Stored in secure password manager (never commit to repo)
+
+**Logs & Monitoring:**
+- Real-time logs: Vercel Dashboard → Deployments → View logs
+- Function execution: Vercel Analytics dashboard
+- Errors: Check both Vercel dashboard + browser console
+
+### Previous: AWS Amplify (Deprecated)
+
+AWS Amplify was tested extensively but encountered a hard infrastructure provisioning bug:
+- Builds compiled successfully
+- Lambda functions never provisioned
+- CloudFormation hosting stack failed to initialize
+- Root cause: Account-level limitation with Amplify's WEB_COMPUTE SSR mode
+
+**Decision:** Migrated to Vercel on 2026-03-14 (7:06 AM EDT) after 20+ build attempts. Deployment succeeded within 8 minutes with no infrastructure configuration required.
+
+See [Deployment History](#deployment-history) below for details.
 
 ## Business Entity
 
@@ -320,9 +385,54 @@ Blog posts are currently stored as inline HTML in the `[slug]/page.tsx` file. Fu
 - `src/lib/notify.ts` — Zoho SMTP via nodemailer (best-effort, silent fallback)
 - Triggered on: quote submissions, contact form, Stripe order completion
 - Requires `SMTP_PASS` env var (Zoho app password) to activate
-# Triggering new build
-# Force rebuild trigger
-# Rebuild with fresh branch
-# Build trigger with hosting stack recreation
-# Build #2 - With environment variables configured
-# Build #4 - With SSM env vars configured
+## Deployment History
+
+### 2026-03-14: Amplify → Vercel Migration
+
+**Context:** Initial deployment target was AWS Amplify with Next.js SSR framework. After extensive debugging and 20+ build attempts, a hard infrastructure issue was discovered.
+
+**Timeline:**
+- **1:42 AM EDT:** Deployment began on Amplify
+- **4:20 AM EDT:** Build #7 succeeded but site returned 404 (Lambda never provisioned)
+- **5:11 AM EDT:** Identified root cause — CloudFormation hosting stack never initialized
+- **6:55 AM EDT:** Amplify fully debugged; infrastructure provisioning confirmed broken on this account
+- **7:06 AM EDT:** Pivoted to Vercel (35 min before deadline)
+- **7:10 AM EDT:** Vercel CLI installed, first deployment attempt started
+- **7:20 AM EDT:** Fixed Prisma caching issue, redeployed
+- **7:25 AM EDT:** Vercel deployment succeeded with correct content
+- **7:30 AM EDT:** Custom domain configured in Cloudflare, DNS propagated
+- **7:39 AM EDT:** ✅ Site live on www.reillydesignstudio.com (9 minutes before deadline)
+
+**Total time:** 6 hours (1:42 AM - 7:39 AM EDT)
+**Amplify attempts:** 20+ builds
+**Vercel attempts:** 3 builds (all successful)
+**Deadline met:** ✅ Yes (by 9 minutes)
+
+**Key Findings:**
+
+1. **Amplify SSR Limitation:**
+   - Platform: AWS Amplify WEB_COMPUTE
+   - Framework setting: Next.js - SSR
+   - Issue: Lambda functions never deployed despite successful Next.js compilation
+   - CloudFormation stacks deleted, never recreated
+   - No API available to manually trigger infrastructure provisioning
+   - Root cause: Account-level or service limitation (not code-related)
+
+2. **Vercel Advantages:**
+   - Next.js is Vercel's native platform (built by same team)
+   - Automatic serverless deployment (no Lambda configuration)
+   - Fast build times (8-10 min vs. Amplify's 10-12 min)
+   - Zero infrastructure management
+   - Reliable Prisma Client generation with `prisma generate` in build script
+
+3. **Prisma Build Step:**
+   - Vercel caches node_modules by default
+   - Without `prisma generate` in build script, Prisma Client stale on deployed serverless functions
+   - Solution: `"build": "prisma generate && next build"` in package.json
+   - Alternative: Use `buildCommand` in vercel.json
+
+**Lessons Learned:**
+- Amplify SSR is not reliable for this account; use Vercel for Next.js projects going forward
+- Always add `prisma generate` to Next.js build scripts when using Prisma on serverless platforms
+- Cloudflare DNS can remain in proxy mode with Vercel (SSL handled by Vercel)
+- CNAME to `cname.vercel-dns.com` is more reliable than A record for Vercel domain setup
