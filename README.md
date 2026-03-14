@@ -325,3 +325,4 @@ Blog posts are currently stored as inline HTML in the `[slug]/page.tsx` file. Fu
 # Rebuild with fresh branch
 # Build trigger with hosting stack recreation
 # Build #2 - With environment variables configured
+# Build #4 - With SSM env vars configured
