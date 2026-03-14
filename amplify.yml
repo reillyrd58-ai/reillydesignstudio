@@ -3,14 +3,22 @@ frontend:
   phases:
     preBuild:
       commands:
-        - echo "Starting build..."
+        - npm ci
+        - echo "DATABASE_URL=$DATABASE_URL" >> .env.production
+        - echo "NEXTAUTH_URL=$NEXTAUTH_URL" >> .env.production
+        - echo "NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL" >> .env.production
+        - echo "STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY" >> .env.production
+        - echo "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY" >> .env.production
     build:
       commands:
-        - echo "Environment variables:"
-        - echo "DATABASE_URL=$DATABASE_URL"
-        - echo "NEXTAUTH_URL=$NEXTAUTH_URL"
-        - echo "Build phase complete"
+        - npm run build 2>&1 | tee build.log
+        - echo "Build completed successfully"
+        - echo "Contents of .next:"
+        - ls -la .next/ 2>/dev/null || echo "No .next directory"
   artifacts:
     baseDirectory: .next
     files:
       - '**/*'
+  cache:
+    paths:
+      - 'node_modules/**/*'
