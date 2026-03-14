@@ -320,3 +320,4 @@ Blog posts are currently stored as inline HTML in the `[slug]/page.tsx` file. Fu
 - `src/lib/notify.ts` — Zoho SMTP via nodemailer (best-effort, silent fallback)
 - Triggered on: quote submissions, contact form, Stripe order completion
 - Requires `SMTP_PASS` env var (Zoho app password) to activate
+# Triggering new build
