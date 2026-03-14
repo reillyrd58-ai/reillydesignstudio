@@ -2,14 +2,14 @@ import NextAuth, { AuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 
 if (!process.env.NEXTAUTH_URL || process.env.NEXTAUTH_URL.includes("localhost")) {
-  process.env.NEXTAUTH_URL = "https://reillydesignstudio.com";
+  process.env.NEXTAUTH_URL = "https://www.reillydesignstudio.com";
 }
 
 export const authOptions: AuthOptions = {
-  providers: [
+  providers: process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? [
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       authorization: {
         params: {
           prompt: "consent",
@@ -18,7 +18,7 @@ export const authOptions: AuthOptions = {
         },
       },
     }),
-  ],
+  ] : [],
   // Use JWT sessions instead of database sessions to avoid cookie issues on mobile Safari
   session: {
     strategy: "jwt",
