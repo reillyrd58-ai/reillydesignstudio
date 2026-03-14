@@ -323,3 +323,4 @@ Blog posts are currently stored as inline HTML in the `[slug]/page.tsx` file. Fu
 # Triggering new build
 # Force rebuild trigger
 # Rebuild with fresh branch
+# Build trigger with hosting stack recreation
