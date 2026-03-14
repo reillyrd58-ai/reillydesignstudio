@@ -1,33 +1,29 @@
 import NextAuth from "next-auth";
-import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
 
-const handler = NextAuth({
-  providers: [
-    CredentialsProvider({
-      name: "Credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-      },
-      async authorize(credentials) {
-        // Accept any email for now - for testing only
-        if (credentials?.email) {
-          return {
-            id: "1",
-            email: credentials.email,
-            name: credentials.email,
-          };
-        }
-        return null;
-      },
-    }),
-  ],
+console.log("[NextAuth Init] Starting NextAuth configuration...");
+console.log("[NextAuth Init] NEXTAUTH_SECRET:", process.env.NEXTAUTH_SECRET ? "SET" : "NOT SET");
+console.log("[NextAuth Init] NEXTAUTH_URL:", process.env.NEXTAUTH_URL);
+console.log("[NextAuth Init] GOOGLE_CLIENT_ID:", process.env.GOOGLE_CLIENT_ID ? "SET" : "NOT SET");
+console.log("[NextAuth Init] GOOGLE_CLIENT_SECRET:", process.env.GOOGLE_CLIENT_SECRET ? "SET" : "NOT SET");
+
+const authOptions = {
+  secret: process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
   },
-  secret: process.env.NEXTAUTH_SECRET || "test-secret-key",
-  pages: {
-    signIn: "/auth/signin",
-  },
-});
+  providers: [
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    }),
+  ],
+};
+
+console.log("[NextAuth Init] Configuration created, initializing handler...");
+
+const handler = NextAuth(authOptions);
+
+console.log("[NextAuth Init] Handler initialized successfully");
 
 export { handler as GET, handler as POST };
