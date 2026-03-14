@@ -1,14 +1,15 @@
 import NextAuth, { AuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { PrismaAdapter } from "@auth/prisma-adapter";
-import { prisma } from "@/lib/prisma";
+// import { PrismaAdapter } from "@auth/prisma-adapter";
+// import { prisma } from "@/lib/prisma";
 
 if (!process.env.NEXTAUTH_URL || process.env.NEXTAUTH_URL.includes("localhost")) {
   process.env.NEXTAUTH_URL = "https://reillydesignstudio.com";
 }
 
 export const authOptions: AuthOptions = {
-  adapter: PrismaAdapter(prisma) as any,
+  // adapter: PrismaAdapter(prisma) as any, // Temporarily disabled due to DB connection issues
+  // Using JWT sessions only for now
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
