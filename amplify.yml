@@ -13,8 +13,10 @@ frontend:
     build:
       commands:
         - npm run build
+        - ls -la .next
+        - echo "Build artifacts ready"
   artifacts:
-    baseDirectory: .
+    baseDirectory: .next/standalone
     files:
       - '**/*'
   cache:
