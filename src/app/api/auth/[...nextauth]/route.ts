@@ -1,38 +1,15 @@
-import NextAuth, { type AuthOptions } from "next-auth";
+import NextAuth from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 
-const getAuthOptions = (): AuthOptions => ({
-  secret: process.env.NEXTAUTH_SECRET,
+export const authOptions = {
   providers: [
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
-      allowDangerousEmailAccountLinking: true,
+      clientId: process.env.GOOGLE_CLIENT_ID || "missing",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "missing",
     }),
   ],
-  session: {
-    strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60,
-  },
-  pages: {
-    signIn: "/api/auth/signin",
-    error: "/api/auth/error",
-  },
-  callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        token.id = user.id;
-      }
-      return token;
-    },
-    async session({ session, token }) {
-      if (session && session.user) {
-        (session.user as any).id = token.id;
-      }
-      return session;
-    },
-  },
-});
+  secret: process.env.NEXTAUTH_SECRET || "default-secret-key",
+};
 
-const handler = NextAuth(getAuthOptions());
+const handler = NextAuth(authOptions);
 export { handler as GET, handler as POST };
