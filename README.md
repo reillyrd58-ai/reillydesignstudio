@@ -322,3 +322,4 @@ Blog posts are currently stored as inline HTML in the `[slug]/page.tsx` file. Fu
 - Requires `SMTP_PASS` env var (Zoho app password) to activate
 # Triggering new build
 # Force rebuild trigger
+# Rebuild with fresh branch
