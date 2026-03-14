@@ -1,19 +1,30 @@
-import NextAuth, { type NextAuthOptions } from "next-auth";
-import GoogleProvider from "next-auth/providers/google";
+export async function GET(request: Request) {
+  // Temporary mock endpoint
+  const url = new URL(request.url);
+  const pathname = url.pathname;
 
-const authOptions: NextAuthOptions = {
-  providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
-    }),
-  ],
-  secret: process.env.NEXTAUTH_SECRET,
-  session: {
-    strategy: "jwt",
-  },
-};
+  if (pathname.includes("/signin")) {
+    return new Response(JSON.stringify({
+      url: "https://accounts.google.com/o/oauth2/v2/auth?client_id=test",
+    }), { headers: { "content-type": "application/json" } });
+  }
 
-const handler = NextAuth(authOptions);
+  if (pathname.includes("/providers")) {
+    return new Response(JSON.stringify({
+      google: {
+        id: "google",
+        name: "Google",
+        signinUrl: "https://www.reillydesignstudio.com/api/auth/signin/google",
+        callbackUrl: "https://www.reillydesignstudio.com/api/auth/callback/google",
+      },
+    }), { headers: { "content-type": "application/json" } });
+  }
 
-export { handler as GET, handler as POST };
+  return new Response(JSON.stringify({ message: "Auth endpoint mock" }), {
+    headers: { "content-type": "application/json" },
+  });
+}
+
+export async function POST(request: Request) {
+  return GET(request);
+}
