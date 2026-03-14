@@ -4,7 +4,7 @@ frontend:
     preBuild:
       commands:
         - npm ci
-        - npx prisma generate
+        # - npx prisma generate  # Temporarily disabled until DATABASE_URL is configured
     build:
       commands:
         - echo "DATABASE_URL=$DATABASE_URL" >> .env.production
