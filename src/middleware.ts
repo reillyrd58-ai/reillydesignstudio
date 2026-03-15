@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@auth0/nextjs-auth0/edge";
 
 export async function middleware(req: NextRequest) {
   if (!req.nextUrl.pathname.startsWith("/admin")) {
     return NextResponse.next();
   }
 
-  // Check for Auth0 session
-  const session = await getSession();
+  // Check for Auth0 session cookie
+  // Auth0 NextJS SDK uses a session cookie named 'appSession'
+  const sessionCookie = req.cookies.get("appSession");
 
-  if (!session) {
+  if (!sessionCookie) {
+    // Redirect to Auth0 login with return URL
     const baseUrl = "https://www.reillydesignstudio.com";
     const loginUrl = new URL("/api/auth/login", baseUrl);
     loginUrl.searchParams.set("returnTo", `${baseUrl}${req.nextUrl.pathname}`);
