@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
 import Navbar from "@/components/layout/Navbar";
-import SessionProvider from "@/components/SessionProvider";
 import Footer from "@/components/layout/Footer";
 import Analytics from "@/components/Analytics";
 import "./globals.css";
@@ -63,13 +63,15 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-zinc-950 text-zinc-100`}>
-        <SessionProvider><Navbar />
-        <main className="pt-16 min-h-screen">{children}</main>
-        <Footer /></SessionProvider>
-        <Analytics />
-      </body>
-    </html>
+    <ClerkProvider>
+      <html lang="en" className="dark">
+        <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-zinc-950 text-zinc-100`}>
+          <Navbar />
+          <main className="pt-16 min-h-screen">{children}</main>
+          <Footer />
+          <Analytics />
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

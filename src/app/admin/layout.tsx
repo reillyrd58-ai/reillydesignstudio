@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useUser } from "@auth0/nextjs-auth0/client";
+import { useUser, UserButton } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -20,22 +20,26 @@ const adminLinks = [
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { user, isLoading, error } = useUser();
+  const { user, isLoaded } = useUser();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading && !user) {
-      router.push(`/api/auth/login?returnTo=${encodeURIComponent("/admin")}`);
-    } else if (!isLoading && user?.email && !ADMIN_EMAILS.includes(user.email)) {
+    if (!isLoaded) return;
+
+    if (!user) {
+      // User not authenticated, redirect to sign-in
+      router.push("/sign-in");
+    } else if (user.primaryEmailAddress?.emailAddress && !ADMIN_EMAILS.includes(user.primaryEmailAddress.emailAddress)) {
+      // User authenticated but not an admin
       router.push("/");
     }
-  }, [isLoading, user, router]);
+  }, [isLoaded, user, router]);
 
-  if (isLoading) {
+  if (!isLoaded) {
     return <div className="flex min-h-screen items-center justify-center text-zinc-500">Loading...</div>;
   }
 
-  if (error || !user?.email || !ADMIN_EMAILS.includes(user.email)) {
+  if (!user?.primaryEmailAddress?.emailAddress || !ADMIN_EMAILS.includes(user.primaryEmailAddress.emailAddress)) {
     return null;
   }
 
@@ -48,11 +52,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link key={link.href} href={link.href} className="block px-3 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 text-sm transition-colors">{link.label}</Link>
           ))}
         </nav>
-        <div className="border-t border-zinc-800 pt-4 pb-4">
-          <p className="text-xs text-zinc-500 px-3 truncate">{user.email}</p>
-          <a href="/api/auth/logout?returnTo=/" className="mt-2 block w-full px-3 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 text-sm text-center transition-colors">
-            Sign Out
-          </a>
+        <div className="border-t border-zinc-800 pt-4 pb-4 space-y-3">
+          <p className="text-xs text-zinc-500 px-3 truncate">{user.primaryEmailAddress?.emailAddress}</p>
+          <UserButton
+            appearance={{
+              elements: {
+                rootBox: "w-full",
+                userButtonBox: "w-full justify-center",
+              },
+            }}
+          />
         </div>
       </aside>
       <main className="flex-1 p-8">{children}</main>
