@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSession, signOut } from "next-auth/react";
+import { useUser } from "@auth0/nextjs-auth0/client";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -17,26 +17,25 @@ const adminLinks = [
   { href: "/admin/products", label: "Products" },
   { href: "/admin/quotes", label: "Quotes" },
   { href: "/admin/blog", label: "Blog" },
-  { href: "/admin/invoices", label: "Invoices" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { data: session, status } = useSession();
+  const { user, isLoading, error } = useUser();
   const router = useRouter();
 
   useEffect(() => {
-    if (status === "unauthenticated") {
-      router.push("/api/auth/signin?callbackUrl=/admin");
-    } else if (status === "authenticated" && session?.user?.email && !ADMIN_EMAILS.includes(session.user.email)) {
+    if (!isLoading && !user) {
+      router.push(`/api/auth/login?returnTo=${encodeURIComponent("/admin")}`);
+    } else if (!isLoading && user?.email && !ADMIN_EMAILS.includes(user.email)) {
       router.push("/");
     }
-  }, [status, session, router]);
+  }, [isLoading, user, router]);
 
-  if (status === "loading") {
+  if (isLoading) {
     return <div className="flex min-h-screen items-center justify-center text-zinc-500">Loading...</div>;
   }
 
-  if (status !== "authenticated" || !session?.user?.email || !ADMIN_EMAILS.includes(session.user.email)) {
+  if (error || !user?.email || !ADMIN_EMAILS.includes(user.email)) {
     return null;
   }
 
@@ -50,10 +49,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           ))}
         </nav>
         <div className="border-t border-zinc-800 pt-4 pb-4">
-          <p className="text-xs text-zinc-500 px-3 truncate">{session.user.email}</p>
-          <button onClick={() => signOut({ callbackUrl: "/" })} className="mt-2 w-full px-3 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 text-sm text-left transition-colors">
+          <p className="text-xs text-zinc-500 px-3 truncate">{user.email}</p>
+          <a href="/api/auth/logout?returnTo=/" className="mt-2 block w-full px-3 py-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 text-sm text-center transition-colors">
             Sign Out
-          </button>
+          </a>
         </div>
       </aside>
       <main className="flex-1 p-8">{children}</main>
