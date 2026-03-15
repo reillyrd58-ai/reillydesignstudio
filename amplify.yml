@@ -1,13 +1,19 @@
 version: 1
+backend:
+  phases:
+    build:
+      commands:
+        - echo "Backend build"
 
 frontend:
   phases:
     preBuild:
       commands:
-        - npm ci --prefer-offline --no-audit
-        - npx prisma generate
+        - echo "Installing dependencies"
+        - npm ci
     build:
       commands:
+        - echo "Building Next.js app"
         - npm run build
   artifacts:
     baseDirectory: .next
@@ -15,5 +21,9 @@ frontend:
       - '**/*'
   cache:
     paths:
+      - node_modules/**/*
       - .next/cache/**/*
-      - .npm/**/*
+
+env:
+  variables:
+    NODE_ENV: production
