@@ -1,0 +1,15 @@
+{
+  "dev": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-reillydesignstudio-dev-bfe0d-authRole",
+      "UnauthRoleArn": "arn:aws:iam::053677584823:role/amplify-reillydesignstudio-dev-bfe0d-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::053677584823:role/amplify-reillydesignstudio-dev-bfe0d-authRole",
+      "Region": "us-east-1",
+      "DeploymentBucketName": "amplify-reillydesignstudio-dev-bfe0d-deployment",
+      "UnauthRoleName": "amplify-reillydesignstudio-dev-bfe0d-unauthRole",
+      "StackName": "amplify-reillydesignstudio-dev-bfe0d",
+      "StackId": "arn:aws:cloudformation:us-east-1:053677584823:stack/amplify-reillydesignstudio-dev-bfe0d/92531130-2061-11f1-9fb0-0e352bdff5bb",
+      "AmplifyAppId": "dh3zgyow5u747"
+    }
+  }
+}
