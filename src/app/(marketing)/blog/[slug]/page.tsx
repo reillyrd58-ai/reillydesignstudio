@@ -2,6 +2,8 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+// VERCEL REBUILD FORCE: speculative-decoding deployment fix
+
 const blogPosts: Record<string, { title: string; tag: string; date: string; readTime: string; content: string }> = {
   "speculative-decoding": {
     title: "Speculative Decoding: Why GPU Inference Beats Local (And Why Token/Sec Is Misleading)",
