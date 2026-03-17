@@ -47,6 +47,12 @@ const services = [
 
 const recentPosts = [
   {
+    title: "Speculative Decoding: Why GPU Inference Beats Local (And Why Token/Sec Is Misleading)",
+    date: "Mar 2026",
+    tag: "AI",
+    slug: "speculative-decoding",
+  },
+  {
     title: "What Is OpenClaw and How to Set It Up",
     date: "Mar 2026",
     tag: "AI",
