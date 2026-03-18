@@ -1,1 +1,12 @@
-// Build timestamp: 1773790244
+.git
+.gitignore
+README.md
+docs
+legal
+.env.local
+.env.*.local
+*.log
+node_modules
+.next
+.vercel
+amplify
