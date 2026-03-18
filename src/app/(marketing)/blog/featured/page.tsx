@@ -9,6 +9,16 @@ export const metadata: Metadata = {
 
 const featuredPosts = [
   { 
+    title: "Speculative Decoding: Why GPU Inference Beats Local (And Why Token/Sec Is Misleading)", 
+    date: "Mar 2026", 
+    tag: "AI", 
+    slug: "speculative-decoding", 
+    hero: "⚡", 
+    excerpt: "Local inference on an M4 Mac mini is faster by tokens/second, but GPU inference wins on what actually matters: time to useful answer, quality, and cost. Speculative decoding combines the best of both.",
+    featured: true,
+    readTime: "10 min read"
+  },
+  { 
     title: "Secure Credit Card Storage for AI Assistants: A Developer's Guide", 
     date: "Mar 2026", 
     tag: "AI Security", 
