@@ -15,14 +15,16 @@
   "hosting": {
     "S3AndCloudFront": {
       "providerPlugin": "awscloudformation",
-      "service": "S3AndCloudFront"
+      "service": "S3AndCloudFront",
+      "lastPushDirHash": "PS01YksRvec8AA6iz/Hb/Frv7t4=",
+      "lastPushTimeStamp": "2026-03-12T18:49:13.798Z"
     },
     "amplifyhosting": {
       "providerPlugin": "awscloudformation",
       "service": "amplifyhosting",
       "type": "manual",
       "output": {},
-      "lastPushTimeStamp": "2026-03-12T18:09:55.125Z",
+      "lastPushTimeStamp": "2026-03-12T18:49:13.539Z",
       "providerMetadata": {
         "s3TemplateURL": "https://s3.amazonaws.com/amplify-reillydesignstudio-dev-a7baa-deployment/amplify-cfn-templates/hosting/amplifyhosting-template.json",
         "logicalId": "hostingamplifyhosting"
