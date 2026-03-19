@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReillyDesignStudio Fargate Deployment Guide</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1, h2, h3 { color: #2c3e50; margin-top: 1.5em; }
+        h1 { border-bottom: 3px solid #3498db; padding-bottom: 10px; }
+        h2 { border-bottom: 1px solid #bdc3c7; padding-bottom: 5px; }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: "Monaco", "Courier New", monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            line-height: 1.4;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; color: inherit; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1em 0;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th { background: #3498db; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        a { color: #3498db; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .note { background: #e8f4f8; border-left: 4px solid #3498db; padding: 10px; margin: 10px 0; }
+        .warning { background: #fdf5e6; border-left: 4px solid #f39c12; padding: 10px; margin: 10px 0; }
+        .toc { background: white; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .toc ul { list-style: none; padding-left: 0; }
+        .toc li { padding: 5px 0; }
+        .toc a { color: #3498db; }
+        blockquote {
+            border-left: 4px solid #3498db;
+            padding-left: 15px;
+            margin-left: 0;
+            color: #555;
+        }
+        @media print {
+            body { background: white; }
+            pre { page-break-inside: avoid; }
+            h2 { page-break-after: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 ReillyDesignStudio Fargate Deployment Guide</h1>
+    
+    <p><strong>Documentation for AWS Fargate deployment of the ReillyDesignStudio Next.js application</strong></p>
+    
+    <div class="toc">
+        <h3>Quick Navigation</h3>
+        <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#resources">AWS Resources</a></li>
+            <li><a href="#usage">Usage Instructions</a></li>
+            <li><a href="#troubleshooting">Troubleshooting</a></li>
+            <li><a href="#costs">Cost Analysis</a></li>
+        </ul>
+    </div>
+
+    <h2 id="overview">Overview</h2>
+    <p>This document describes the AWS Fargate deployment architecture for the ReillyDesignStudio Next.js application, including setup, operations, monitoring, and troubleshooting.</p>
+
+    <h2 id="architecture">Architecture</h2>
+    <pre>
+┌─────────────────────────────────────────────────────────────┐
+│                    Internet (Port 80/443)                    │
+└────────────────────────┬────────────────────────────────────┘
+                         │
+                         ▼
+        ┌────────────────────────────────────┐
+        │  Application Load Balancer (ALB)   │
+        │  reillydesignstudio-alb-...        │
+        └────────────────┬───────────────────┘
+                         │
+        ┌────────────────┴────────────────┐
+        │                                 │
+        ▼                                 ▼
+   ┌─────────────┐               ┌─────────────┐
+   │   Fargate   │               │   Fargate   │
+   │    Task 1   │               │    Task 2   │
+   │  (Port 3000)│               │  (Port 3000)│
+   └─────────────┘               └─────────────┘
+        │                              │
+        └──────────────┬───────────────┘
+                       │
+        ┌──────────────▼──────────────┐
+        │   ECS Cluster               │
+        │ (reillydesignstudio)        │
+        └─────────────────────────────┘
+    </pre>
+
+    <h2 id="resources">AWS Resources</h2>
+
+    <h3>ECS Cluster</h3>
+    <table>
+        <tr><th>Property</th><th>Value</th></tr>
+        <tr><td>Name</td><td><code>reillydesignstudio</code></td></tr>
+        <tr><td>Region</td><td>us-east-1</td></tr>
+        <tr><td>ARN</td><td><code>arn:aws:ecs:us-east-1:053677584823:cluster/reillydesignstudio</code></td></tr>
+    </table>
+
+    <h3>ECS Service</h3>
+    <table>
+        <tr><th>Property</th><th>Value</th></tr>
+        <tr><td>Name</td><td><code>reillydesignstudio-service</code></td></tr>
+        <tr><td>Task Definition</td><td><code>reillydesignstudio:1</code></td></tr>
+        <tr><td>Desired Count</td><td>2 (for HA)</td></tr>
+        <tr><td>Launch Type</td><td>FARGATE</td></tr>
+        <tr><td>CPU</td><td>512 (0.5 vCPU)</td></tr>
+        <tr><td>Memory</td><td>1024 MB (1 GB)</td></tr>
+    </table>
+
+    <h3>Application Load Balancer</h3>
+    <table>
+        <tr><th>Property</th><th>Value</th></tr>
+        <tr><td>Name</td><td><code>reillydesignstudio-alb</code></td></tr>
+        <tr><td>DNS</td><td><code>reillydesignstudio-alb-1622578256.us-east-1.elb.amazonaws.com</code></td></tr>
+        <tr><td>Port</td><td>80 (HTTP)</td></tr>
+        <tr><td>Target Group</td><td><code>reillydesignstudio-tg</code> (Port 3000)</td></tr>
+    </table>
+
+    <h2 id="usage">Usage Instructions</h2>
+
+    <h3>Check Service Status</h3>
+    <pre>aws ecs describe-services \
+  --cluster reillydesignstudio \
+  --services reillydesignstudio-service \
+  --region us-east-1 \
+  --query 'services[0].{RunningCount:runningCount,PendingCount:pendingCount,DesiredCount:desiredCount}'</pre>
+
+    <h3>Deploy New Code</h3>
+    <pre># 1. Build and push to ECR
+docker build -t 053677584823.dkr.ecr.us-east-1.amazonaws.com/reillydesignstudio:latest .
+docker push 053677584823.dkr.ecr.us-east-1.amazonaws.com/reillydesignstudio:latest
+
+# 2. Force redeploy
+aws ecs update-service \
+  --cluster reillydesignstudio \
+  --service reillydesignstudio-service \
+  --force-new-deployment \
+  --region us-east-1</pre>
+
+    <h3>Scale Tasks</h3>
+    <pre># Increase to 4 tasks
+aws ecs update-service \
+  --cluster reillydesignstudio \
+  --service reillydesignstudio-service \
+  --desired-count 4 \
+  --region us-east-1</pre>
+
+    <h3>View Logs</h3>
+    <pre>aws logs tail /ecs/reillydesignstudio --follow</pre>
+
+    <h2 id="troubleshooting">Troubleshooting</h2>
+
+    <h3>Tasks Stuck in PENDING</h3>
+    <div class="warning">
+        <strong>Symptoms:</strong> RunningCount = 0, PendingCount = 2
+    </div>
+    <p><strong>Common Causes:</strong></p>
+    <ul>
+        <li>Image pull failed (ECR image not found or wrong platform)</li>
+        <li>Insufficient Fargate capacity</li>
+        <li>Security group blocking outbound traffic</li>
+    </ul>
+    <p><strong>Solution:</strong></p>
+    <pre>aws ecs describe-services \
+  --cluster reillydesignstudio \
+  --services reillydesignstudio-service \
+  --region us-east-1 \
+  --query 'services[0].events[0:5]'</pre>
+
+    <h3>ALB Returning 502 Bad Gateway</h3>
+    <p><strong>Causes:</strong></p>
+    <ul>
+        <li>Task health check failing (app not responding on port 3000)</li>
+        <li>Task exited due to OOM or crash</li>
+        <li>Security group blocking port 3000</li>
+    </ul>
+
+    <h2 id="costs">Cost Analysis</h2>
+    <p>Monthly estimate for 2 tasks running 24/7:</p>
+    <table>
+        <tr><th>Component</th><th>Usage</th><th>Cost</th></tr>
+        <tr><td>Fargate CPU</td><td>2 vCPU × 720h</td><td>~$33/mo</td></tr>
+        <tr><td>Fargate Memory</td><td>2 GB × 720h</td><td>~$7/mo</td></tr>
+        <tr><td>ALB</td><td>Fixed + requests</td><td>~$16/mo</td></tr>
+        <tr><td>CloudWatch Logs</td><td>~1 GB/day</td><td>~$5/mo</td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>~$60-80/mo</strong></td></tr>
+    </table>
+
+    <div class="note">
+        <p><strong>Comparison:</strong></p>
+        <ul>
+            <li><strong>Vercel:</strong> $20/month (Next.js optimized, recommended)</li>
+            <li><strong>Fargate:</strong> $60-80/month (more control, flexible)</li>
+            <li><strong>EC2:</strong> $10-20/month (manual management)</li>
+        </ul>
+    </div>
+
+    <hr>
+    <p style="color: #7f8c8d; font-size: 0.9em;">
+        <strong>Created:</strong> March 15, 2026 | 
+        <strong>Last Updated:</strong> March 15, 2026 | 
+        <strong>Author:</strong> Momotaro (Claude OpenClaw Assistant)
+    </p>
+</body>
+</html>

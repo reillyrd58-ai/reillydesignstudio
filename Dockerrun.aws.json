@@ -1,0 +1,40 @@
+{
+  "AWSEBDockerrunVersion": 2,
+  "containerDefinitions": [
+    {
+      "name": "reillydesignstudio",
+      "image": "053677584823.dkr.ecr.us-east-1.amazonaws.com/reillydesignstudio:latest",
+      "memory": 512,
+      "essential": true,
+      "portMappings": [
+        {
+          "hostPort": 80,
+          "containerPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/aws/elasticbeanstalk/reillydesignstudio",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "var/log/docker"
+        }
+      }
+    }
+  ],
+  "logging": {
+    "driver": "awslogs",
+    "options": {
+      "awslogs-group": "/aws/elasticbeanstalk/reillydesignstudio",
+      "awslogs-region": "us-east-1",
+      "awslogs-stream-prefix": "var/log"
+    }
+  }
+}
