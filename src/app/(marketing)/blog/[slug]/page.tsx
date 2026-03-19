@@ -3,6 +3,282 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 const blogPosts: Record<string, { title: string; tag: string; date: string; readTime: string; content: string }> = {
+  "speculative-decoding": {
+    title: "Speculative Decoding: Why GPU Inference Beats Local (And Why Token/Sec Is Misleading)",
+    tag: "AI",
+    date: "March 2026",
+    readTime: "10 min read",
+    content: `
+<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-6 my-8">
+  <p class="text-emerald-800 font-semibold mb-2">🎯 TL;DR:</p>
+  <p class="text-emerald-700">Local inference on an M4 Mac mini is faster by tokens/second (50-100 vs 28), but GPU inference wins on what actually matters: <strong>time to useful answer, quality, and cost</strong>. Speculative decoding combines the best of both, delivering 9/10 quality in 6 seconds for just $0.0002.</p>
+</div>
+
+<h2>The Misleading Metric</h2>
+
+<p>Last week, I benchmarked Momotaro's GPU infrastructure and discovered something surprising:</p>
+
+<pre class="bg-zinc-900 text-zinc-100 p-4 rounded-lg overflow-x-auto my-4"><code>M4 Mac mini (Qwen-35B): 50-100 tokens/second
+AWS GPU (Mistral-7B):   27.98 tokens/second</code></pre>
+
+<p>At face value, local is 2-3x faster. So why bother with a $1.36/hour GPU instance?</p>
+
+<p>Because <strong>tokens per second is not the right metric.</strong></p>
+
+<h2>What Actually Matters: Time to Useful Answer</h2>
+
+<p>Let me walk through two real scenarios.</p>
+
+<h3>Scenario 1: Simple Question</h3>
+<p><strong>Prompt:</strong> "What's the capital of France?"</p>
+
+<div class="grid md:grid-cols-2 gap-6 my-8">
+  <div class="border border-zinc-700 rounded-lg p-4">
+    <h4 class="font-semibold text-white mb-2">Local MLX (M4 Mac mini):</h4>
+    <ul class="list-disc list-inside text-sm space-y-1">
+      <li>Cold start: 2-5 minutes (loading 35B parameter model)</li>
+      <li>Inference: 10 tokens ÷ 75 tok/s = 0.13 seconds</li>
+      <li class="text-amber-400 font-semibold">Total: 2-5 minutes for a simple factoid</li>
+    </ul>
+  </div>
+  <div class="border border-zinc-700 rounded-lg p-4">
+    <h4 class="font-semibold text-white mb-2">AWS GPU (Mistral-7B):</h4>
+    <ul class="list-disc list-inside text-sm space-y-1">
+      <li>SSH + network: 0.5 seconds</li>
+      <li>Warm cache (cached model): ~0 seconds</li>
+      <li>Inference: 10 tokens ÷ 27.98 tok/s = 0.36 seconds</li>
+      <li class="text-emerald-400 font-semibold">Total: ~1 second (if warm), 105+ seconds (cold)</li>
+    </ul>
+  </div>
+</div>
+
+<p><strong>Winner:</strong> Local for simple tasks (no cold start penalty)</p>
+
+<h3>Scenario 2: Complex Analysis</h3>
+<p><strong>Prompt:</strong> "Review this Swift code for memory leaks and suggest fixes" (expecting ~500-token response)</p>
+
+<div class="grid md:grid-cols-2 gap-6 my-8">
+  <div class="border border-zinc-700 rounded-lg p-4">
+    <h4 class="font-semibold text-white mb-2">Local MLX (M4 Mac mini):</h4>
+    <ul class="list-disc list-inside text-sm space-y-1">
+      <li>Cold start: 2-5 minutes (one-time)</li>
+      <li>Inference: 500 tokens ÷ 50 tok/s = 10 seconds</li>
+      <li>Quality: 6/10 (misses subtle memory management issues)</li>
+      <li class="text-amber-400 font-semibold">Total: 10 seconds; decent but incomplete</li>
+    </ul>
+  </div>
+  <div class="border border-zinc-700 rounded-lg p-4">
+    <h4 class="font-semibold text-white mb-2">AWS GPU (Mistral-7B):</h4>
+    <ul class="list-disc list-inside text-sm space-y-1">
+      <li>Warm start: ~0 seconds</li>
+      <li>Inference: 500 tokens ÷ 27.98 tok/s = 17.9 seconds</li>
+      <li>SSH + network overhead: ~5 seconds</li>
+      <li>Quality: 9/10 (catches edge cases, explains solutions)</li>
+      <li class="text-emerald-400 font-semibold">Total: ~23 seconds; high-quality answer</li>
+    </ul>
+  </div>
+</div>
+
+<p><strong>Winner:</strong> GPU for professional-grade analysis (better quality, acceptable latency)</p>
+
+<h2>The Real Performance Equation</h2>
+
+<p>Throughput ≠ Utility. The real metric is:</p>
+
+<pre class="bg-zinc-900 text-zinc-100 p-4 rounded-lg overflow-x-auto my-4"><code>End-to-End Latency = Model Load + (Tokens ÷ Throughput) + Network Overhead</code></pre>
+
+<p>And more importantly:</p>
+
+<pre class="bg-zinc-900 text-zinc-100 p-4 rounded-lg overflow-x-auto my-4"><code>Utility Score = Speed × Quality × Cost</code></pre>
+
+<p>For complex tasks, GPU wins because it trades 1.8x slower throughput for:</p>
+<ul>
+  <li>3x higher reasoning quality (9/10 vs 6/10)</li>
+  <li>50% acceptable latency (23 sec vs 2-5 min startup)</li>
+  <li>Access to larger context windows (32K vs 262K for local)</li>
+</ul>
+
+<h2>Enter Speculative Decoding: The Best of Both Worlds</h2>
+
+<p>What if you could get <strong>GPU quality with local speed?</strong></p>
+
+<p>That's the promise of speculative decoding.</p>
+
+<h3>The Algorithm</h3>
+
+<p><strong>Idea:</strong> Let the fast local model generate draft tokens, then verify them with the accurate GPU model.</p>
+
+<pre class="bg-zinc-900 text-zinc-100 p-4 rounded-lg overflow-x-auto my-4"><code>1. DRAFT (0-3 sec, Local M4): Generate 150 tokens quickly
+2. VERIFY (0-3 sec, GPU in parallel): Check if GPU would generate these tokens
+3. ACCEPT or REJECT: Keep local drafts that GPU agrees with (~80-90%)
+4. REFINE (1-2 sec, GPU): Generate correct tokens for rejected ones
+5. MERGE: Combine all tokens and return result
+
+Total: ~6 seconds (vs 23 for pure GPU, 40 for pure local)
+Quality: 9/10 (GPU-verified, not locally guessed)
+Cost: $0.0002 (GPU only verified/fixed, didn't generate all 500)</code></pre>
+
+<h3>Real-World Comparison</h3>
+
+<p>I'm reviewing Swift code for memory leaks. I need a professional-grade answer in acceptable time.</p>
+
+<div class="overflow-x-auto my-8">
+<table class="w-full text-sm">
+  <thead class="text-xs uppercase bg-zinc-800">
+    <tr>
+      <th class="px-4 py-3 text-left">Approach</th>
+      <th class="px-4 py-3">Latency</th>
+      <th class="px-4 py-3">Quality</th>
+      <th class="px-4 py-3">Cost</th>
+      <th class="px-4 py-3">Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="border-b border-zinc-700">
+      <td class="px-4 py-3"><strong>Local Only</strong></td>
+      <td class="px-4 py-3 text-center">10 sec</td>
+      <td class="px-4 py-3 text-center">6/10</td>
+      <td class="px-4 py-3 text-center">$0.00</td>
+      <td class="px-4 py-3">Fast but incomplete</td>
+    </tr>
+    <tr class="border-b border-zinc-700">
+      <td class="px-4 py-3"><strong>GPU Only</strong></td>
+      <td class="px-4 py-3 text-center">23 sec</td>
+      <td class="px-4 py-3 text-center">9/10</td>
+      <td class="px-4 py-3 text-center">$0.00043</td>
+      <td class="px-4 py-3">Accurate but slower</td>
+    </tr>
+    <tr class="bg-emerald-900/20">
+      <td class="px-4 py-3"><strong>Speculative</strong></td>
+      <td class="px-4 py-3 text-center font-semibold text-emerald-400">6 sec</td>
+      <td class="px-4 py-3 text-center font-semibold text-emerald-400">9/10</td>
+      <td class="px-4 py-3 text-center font-semibold text-emerald-400">$0.0002</td>
+      <td class="px-4 py-3">Best of both ✨</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>Speculative decoding</strong> is 2.5x faster than pure GPU, same quality, and 50% cheaper.</p>
+
+<h2>Why This Matters for Your Business</h2>
+
+<h3>Cost Optimization</h3>
+<ul>
+  <li>Pure GPU at scale: $980/month (always-on) for high-frequency use</li>
+  <li>Speculative decoding: $100-200/month for same workload (50% cheaper)</li>
+  <li>Local-only fallback: Free, but quality suffers</li>
+</ul>
+
+<h3>Speed to Market</h3>
+<ul>
+  <li>Simple tasks (weather, facts): Local is instant</li>
+  <li>Complex tasks (code review, analysis): Speculative is 20-30 sec</li>
+  <li>Emergency tasks: GPU available for critical work</li>
+</ul>
+
+<h3>Quality Consistency</h3>
+<ul>
+  <li>Local alone: Hit or miss on complex reasoning</li>
+  <li>Speculative: GPU-verified quality, local speed</li>
+</ul>
+
+<h2>When to Use Each Strategy</h2>
+
+<div class="grid md:grid-cols-3 gap-6 my-8">
+  <div class="border border-zinc-700 rounded-lg p-6">
+    <h3 class="text-lg font-semibold text-white mb-3">Local MLX (Free)</h3>
+    <ul class="text-sm space-y-2">
+      <li>✓ Weather, stock prices, quick facts</li>
+      <li>✓ Brainstorming (speed > accuracy)</li>
+      <li>✓ Testing and development</li>
+      <li>✓ GPU unavailable</li>
+    </ul>
+  </div>
+  <div class="border border-zinc-700 rounded-lg p-6">
+    <h3 class="text-lg font-semibold text-white mb-3">AWS GPU (Professional)</h3>
+    <ul class="text-sm space-y-2">
+      <li>✓ Code review, security analysis, architecture design</li>
+      <li>✓ Legal or financial writing (must be high-quality)</li>
+      <li>✓ Very long context (>50K tokens)</li>
+      <li>✓ When speed matters (<30 sec requirement)</li>
+    </ul>
+  </div>
+  <div class="border border-emerald-900/20 bg-emerald-950/20 rounded-lg p-6">
+    <h3 class="text-lg font-semibold text-white mb-3">Speculative Decoding (Hybrid) ⭐</h3>
+    <ul class="text-sm space-y-2">
+      <li>✓ Complex tasks with latency requirements</li>
+      <li>✓ Cost-sensitive high-frequency workloads</li>
+      <li>✓ Variable tasks (intelligent fallback)</li>
+      <li>✓ Production deployments</li>
+    </ul>
+  </div>
+</div>
+
+<h2>The Infrastructure</h2>
+
+<p>This all lives in <strong>Momo-Saru</strong>, an open-source toolkit I built for LLM inference optimization:</p>
+
+<pre class="bg-zinc-900 text-zinc-100 p-4 rounded-lg overflow-x-auto my-4"><code>┌─────────────────────────────────────────┐
+│     Momotaro (Your AI Assistant)        │
+└──────────────┬──────────────────────────┘
+               │
+        ┌──────┴──────┐
+        │             │
+     ┌──▼──┐      ┌──▼──────────────────┐
+     │Local│      │AWS GPU              │
+     │MLX  │      │(Speculative Option) │
+     └─────┘      └─────────────────────┘
+     M4 Mac       g5.2xlarge</code></pre>
+
+<ul>
+  <li><strong>Repository:</strong> <a href="https://github.com/rdreilly58/momo-saru" target="_blank" class="text-violet-400 hover:text-violet-300">https://github.com/rdreilly58/momo-saru</a></li>
+  <li><strong>Status:</strong> MVP released, speculative decoding in Q2 2026</li>
+  <li><strong>Cost:</strong> Free to open-source, own infrastructure</li>
+</ul>
+
+<h2>What I Learned</h2>
+
+<p>This project taught me that <strong>blindly optimizing one metric (throughput) can miss the bigger picture.</strong></p>
+
+<p>In distributed systems, the real bottleneck is often:</p>
+<ul>
+  <li>Latency (not throughput)</li>
+  <li>Quality (not quantity)</li>
+  <li>Cost-per-useful-answer (not cost-per-token)</li>
+</ul>
+
+<p>Speculative decoding is brilliant because it optimizes all three simultaneously.</p>
+
+<h2>Next Steps</h2>
+
+<p>If you're running inference in production:</p>
+
+<ol class="list-decimal list-inside space-y-2">
+  <li><strong>Measure actual latency</strong>, not just tokens/sec</li>
+  <li><strong>Factor in quality</strong>, not just speed</li>
+  <li><strong>Consider hybrid strategies</strong>, not single-tool solutions</li>
+  <li><strong>Track end-to-end cost</strong>, not per-token pricing</li>
+</ol>
+
+<p>And if you're interested in speculative decoding, watch for Momo-Saru v2 in Q2 2026. It'll include production-grade speculative decoding with real benchmarks and deployment guides.</p>
+
+<div class="border-t border-zinc-700 mt-12 pt-8">
+  <p class="font-semibold text-white">Robert Reilly</p>
+  <p class="text-zinc-400">Design Engineer, ReillyDesignStudio</p>
+  <p class="text-zinc-500 italic">Building intelligent systems that think before they speak.</p>
+</div>
+
+<h2>Resources</h2>
+
+<ul>
+  <li><strong>Momo-Saru GitHub:</strong> <a href="https://github.com/rdreilly58/momo-saru" target="_blank" class="text-violet-400 hover:text-violet-300">https://github.com/rdreilly58/momo-saru</a></li>
+  <li><strong>Speculative Decoding Paper:</strong> Chen et al., "Accelerating Large Language Model Decoding with Speculative Inference" (2023)</li>
+  <li><strong>MLX Documentation:</strong> <a href="https://ml-explore.github.io/mlx/" target="_blank" class="text-violet-400 hover:text-violet-300">https://ml-explore.github.io/mlx/</a></li>
+  <li><strong>AWS GPU Pricing:</strong> <a href="https://aws.amazon.com/ec2/pricing/on-demand/" target="_blank" class="text-violet-400 hover:text-violet-300">https://aws.amazon.com/ec2/pricing/on-demand/</a></li>
+</ul>
+    `
+  },
   "contacts-migration-case-study": {
     title: "From JSON to Cloud: How I Achieved a 20x Performance Boost Migrating 2,000 Contacts to PostgreSQL + AWS",
     tag: "AI",

@@ -1,0 +1,12 @@
+.git
+.gitignore
+README.md
+docs
+legal
+.env.local
+.env.*.local
+*.log
+node_modules
+.next
+.vercel
+amplify

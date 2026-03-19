@@ -1,0 +1,22 @@
+{
+  "buildCommand": "next build",
+  "outputDirectory": ".next",
+  "env": {
+    "NEXTAUTH_URL": "https://reillydesignstudio.com",
+    "NODE_ENV": "production",
+    "NEXT_PUBLIC_GA_MEASUREMENT_ID": "G-HY3PW3N3TW"
+  },
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "redirects": [],
+  "rewrites": []
+}
