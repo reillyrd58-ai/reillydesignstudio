@@ -9,6 +9,17 @@ export const metadata: Metadata = {
 
 const featuredPosts = [
   { 
+    title: "How We Built 2x Faster AI Inference on Apple Silicon", 
+    date: "Mar 20, 2026", 
+    tag: "Open Source", 
+    slug: "momo-kibidango-faster-inference", 
+    hero: "🍑", 
+    excerpt: "Meet momo-kibidango: An open-source project that accelerates local AI on Mac with zero quality loss using speculative decoding.",
+    featured: true,
+    readTime: "10 min read",
+    isFeatured: true
+  },
+  { 
     title: "Introducing momo-kiji: CUDA for Apple Neural Engine", 
     date: "Mar 18, 2026", 
     tag: "Open Source", 
