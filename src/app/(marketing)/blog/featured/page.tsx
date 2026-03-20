@@ -2,17 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = { 
-  { 
-    title: "Introducing momo-kiji: CUDA for Apple Neural Engine", 
-    date: "Mar 2026", 
-    tag: "Open Source", 
-    slug: "introducing-momo-kiji", 
-    hero: "🍑", 
-    excerpt: "We're building an open-source SDK for Apple Neural Engine the way CUDA revolutionized GPU computing. Direct ANE access, unified API, compiler framework, and community-driven standards.", 
-    featured: true, 
-    readTime: "14 min read" 
-  },
+export const metadata: Metadata = {
   title: "Featured Blog Posts | ReillyDesignStudio",
   description: "Our most popular and impactful blog posts on AI, security, and technical implementation."
 };

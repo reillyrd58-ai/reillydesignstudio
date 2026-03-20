@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 };
 
 const posts = [
+  { title: "How We Built 2x Faster AI Inference on Apple Silicon", date: "Mar 20, 2026", tag: "Open Source", slug: "momo-kibidango-faster-inference", hero: "🍑", excerpt: "Meet momo-kibidango: An open-source project that accelerates local AI on Mac with zero quality loss using speculative decoding.", featured: true },
   { title: "Speculative Decoding: Why GPU Inference Beats Local (And Why Token/Sec Is Misleading)", date: "Mar 2026", tag: "AI", slug: "speculative-decoding", hero: "⚡", excerpt: "Local inference on an M4 Mac mini is faster by tokens/second, but GPU inference wins on what actually matters: time to useful answer, quality, and cost.", featured: true },
   { title: "Secure Credit Card Storage for AI Assistants: A Developer's Guide", date: "Mar 2026", tag: "AI Security", slug: "secure-credit-card-storage", hero: "🔐", excerpt: "Enterprise-grade secure storage for payment automation with AI assistants. Hardware-backed encryption, multi-backend architecture, and PCI DSS aligned practices for developers.", featured: true },
   { title: "From JSON to Cloud: How I Achieved a 20x Performance Boost Migrating 2,000 Contacts to PostgreSQL + AWS", date: "Mar 2026", tag: "AI", slug: "contacts-migration-case-study", hero: "🚀", excerpt: "A real-world case study in enterprise database migration, cloud architecture, and AI assistant integration. Complete technical breakdown of achieving 20x faster searches.", featured: true },
